@@ -1,0 +1,156 @@
+{
+  "name": "Daily Weather and Motivational Quote",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 8
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -580,
+        -40
+      ],
+      "id": "c5f01646-1e1f-4efe-83aa-a57053620b13",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "url": "https://api.open-meteo.com/v1/forecast?latitude=23.8103&longitude=90.4125&current_weather=true",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -400,
+        -40
+      ],
+      "id": "15e88d3b-e306-41eb-86fd-1e8603af9384",
+      "name": "Get Weather"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "8a103067-b508-4a44-95dc-8f14852ff970",
+              "name": "message",
+              "value": "=Good morning!  \nTemperature: {{ $('Get Weather').item.json.current_weather.temperature }} {{ $('Get Weather').item.json.current_weather_units.temperature }} \nWindspeed: {{ $('Get Weather').item.json.current_weather_units.windspeed }}\nQuote of the day: {{ $json.q }} -  {{ $json.a }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -80,
+        -40
+      ],
+      "id": "941c1a52-0e96-4abb-af27-17a6647f2ae7",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "sendTo": "aiexpert.hredoy@gmail.com",
+        "subject": "Daily Weather & Motivation",
+        "message": "={{ $json.message }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.gmail",
+      "typeVersion": 2.1,
+      "position": [
+        140,
+        -40
+      ],
+      "id": "7d7c00c8-cd26-4042-91f8-a10211dbcaa5",
+      "name": "Gmail",
+      "webhookId": "7b36ed7c-f45b-4382-94e6-eda815314675",
+      "credentials": {
+        "gmailOAuth2": {
+          "id": "AdogEL6GKyQ8CGbj",
+          "name": "Gmail account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://zenquotes.io/api/random",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -240,
+        -40
+      ],
+      "id": "e5f9f20d-24a2-4b72-b101-de1111d9b4c6",
+      "name": "Get Quote"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Weather",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Weather": {
+      "main": [
+        [
+          {
+            "node": "Get Quote",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Gmail",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Quote": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "4ad9e5fc-8e80-489d-87e4-a6ed2ae92668",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "65857299844ea2eab018d7e79674f55eaea5cafaf479986e0de61da2adc46864"
+  },
+  "id": "HR7H3hOMrWjsJ3eX",
+  "tags": []
+}
